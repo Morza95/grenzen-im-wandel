@@ -66,9 +66,9 @@ i.f{width:14px;height:14px;border-radius:3px;border:1px solid #0005;display:bloc
 @media(min-width:821px) and (max-width:890px){#knopf #takt,#knopf #teil{display:none}}
 @media(min-width:821px) and (max-height:480px){#orte{max-height:calc(100% - var(--kh,120px) - 20px);overflow:auto;max-width:46%}.jahr{font-size:52px}}
 .start{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-#karte.kino{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:60}#karte.kino>:not(canvas):not(#jahr):not(#kinox),#karte.schieb>#orte,#karte.schieb>#leg,#karte.schieb>#jahr,#karte.schieb>#tag,#kinox,#sch{display:none}
+#karte.kino{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:60}#karte.kino>:not(canvas):not(#jahr):not(#kinox):not(#film),#karte.schieb>#orte,#karte.schieb>#leg,#karte.schieb>#jahr,#karte.schieb>#tag,#kinox,#sch{display:none}
 #karte.kino #jahr{left:4vw;top:auto;bottom:4vh;font-size:clamp(84px,17vw,220px)}#karte.kino #kinox{display:flex;position:absolute;right:16px;top:16px;gap:8px;z-index:3;opacity:.75}#karte.kino #kinox:hover,#karte.kino.ende #kinox{opacity:1}#kinon{display:none}.ende #kinon{display:block}
-#karte.schieb #sch{display:block}#karte.schieb #c0{z-index:1;pointer-events:none;clip-path:inset(0 calc(100% - var(--sx,50%)) 0 0)}#karte.schieb #tip{z-index:3}
+#film{display:none}#karte.kino.film>#film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#dfe9ef}#karte.kino.film>#jahr,#karte.kino:not(.film) #films{display:none}#films{display:inline-flex;align-items:center;text-decoration:none}#c2{pointer-events:none}#karte.kino #c2,#karte.schieb #c2{display:none}#karte.schieb #sch{display:block}#karte.schieb #c0{z-index:1;pointer-events:none;clip-path:inset(0 calc(100% - var(--sx,50%)) 0 0)}#karte.schieb #tip{z-index:3}
 #griff{position:absolute;z-index:2;top:0;bottom:var(--kh,120px);left:var(--sx,50%);width:44px;margin-left:-22px;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none}#griff:focus-visible{outline:0}#griff:focus-visible::after{outline:3px solid var(--ink);outline-offset:2px}#griff::before{content:"";position:absolute;top:0;bottom:0;left:20px;width:4px;background:var(--acc);box-shadow:0 0 0 1px #fff8}#griff::after{content:"‹ ›";position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--acc);color:light-dark(#fff,#14202b);font:600 18px/42px "Segoe UI",sans-serif;text-align:center}
 .schw{position:absolute;top:10px;z-index:3;width:min(300px,44%)}.schw select{width:100%;height:44px;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--pan);color:var(--ink);font:600 17px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;text-overflow:ellipsis}#schl{left:10px}#schr{right:10px}#schx{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--kh,120px) + 12px)}
 #ort form{display:flex;gap:8px;padding:16px 16px 10px;margin:0;align-items:center}#ort input{flex:1;height:44px;padding:0 12px;font:inherit;border:1px solid var(--mut);border-radius:5px;background:var(--bg);color:var(--ink)}#ort form button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
@@ -105,12 +105,12 @@ header{padding:24px 18px 0}section.s{min-height:62svh;padding:24px 18px;justify-
 <body>
 <main>
 <div id="karte">
-<canvas id="c0" aria-hidden="true"></canvas><canvas id="c1" role="img" aria-label="Historische Karte zum gewählten Jahr"></canvas>
+<canvas id="c0" aria-hidden="true"></canvas><canvas id="c1" role="img" aria-label="Historische Karte zum gewählten Jahr"></canvas><canvas id="c2" aria-hidden="true"></canvas>
 <div class="jahr" id="jahr">0</div><div class="tag" id="tag"></div>
 <div class="p" id="orte"><button class="auf" aria-expanded="true">Wer herrscht wo?</button></div>
 <div class="p" id="leg"><button class="auf" aria-expanded="true">Im Ausschnitt</button><ul></ul><div class="z"><b></b>heutiger Burgenlandkreis<br><b class="a"></b>gerade geändert<div id="offen"><b class="o"></b>Ort entsteht erst später</div></div></div>
 <div class="p" id="tip" aria-live="polite"></div>
-<div id="kinox"><button class="taste" id="kinon">Nochmal</button><button class="taste" id="kinoe">Beenden</button></div>
+<video id="film" playsinline muted controls preload="none" aria-label="Film: 2000 Jahre in 90 Sekunden"></video><div id="kinox"><a class="taste" id="films" download>Film speichern</a><button class="taste" id="kinon">Nochmal</button><button class="taste" id="kinoe">Beenden</button></div>
 <div id="sch"><div class="schw" id="schl"><select aria-label="Linkes Jahr"></select></div><div class="schw" id="schr"><select aria-label="Rechtes Jahr"></select></div><button id="griff" role="slider" aria-label="Zeitschieber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button><button class="taste" id="schx">Schieber beenden</button></div>
 <div id="knopf"><div class="za" id="za" role="group" aria-label="Zeitabschnitt"><button id="mehr" aria-expanded="false" aria-label="Abspielen, Mein Ort und Link" title="Mehr"></button><span id="zahl" aria-live="polite"></span><button id="spiel" aria-label="Abspielen" title="Abspielen">▶</button><select id="takt" aria-label="Sekunden je Ereignis beim Abspielen" title="Sekunden je Ereignis beim Abspielen"><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option><option value="30">30 s</option></select><button id="ortk"><span class="lg">Mein </span>Ort</button><button id="teil" title="Link auf diese Ansicht">Link</button><button id="entd">Entdecken</button></div><div class="tl" id="tl"><div id="zeig"></div></div>
 <div class="kn"><button id="vor" aria-label="Voriges Stichjahr">‹</button><button id="nach" aria-label="Nächstes Stichjahr">›</button>
@@ -120,9 +120,9 @@ header{padding:24px 18px 0}section.s{min-height:62svh;padding:24px 18px;justify-
 </div>
 <div id="text"><header><h1>Grenzen im Wandel</h1>
 <p>Von den germanischen Stämmen um Christi Geburt bis zu den Kreisreformen: wer über Zeitz, Naumburg, Weißenfels, Gera und Leipzig herrschte, und wie sich Deutschland und Europa ringsum veränderten.</p>
-<p>Beim Scrollen laufen die Jahre. Unter der Karte wählst du einen von vier Zeitabschnitten und den Ausschnitt. „Automatisch“ zeigt alle Ereignisse. Bei einem festen Ausschnitt bleiben nur die übrig, die ihn betreffen. „Mein Ort“ zeigt, wer in deinem Ort wann herrschte. Ein Klick auf die Karte nennt Amt, Herrschaft und Kreis, außerhalb Deutschlands den Staat. Mit „Mitteleuropa“ und „Europa“ lässt sich jeder Stand weiter fassen.</p><div class="start"><button class="taste w" data-e="geb">Wo wärst du geboren?</button><button class="taste" data-e="kino">2000 Jahre in 60 Sekunden</button><button class="taste" data-e="sch">Zeitschieber</button></div></header><div id="weiter"><button></button></div></div>
+<p>Beim Scrollen laufen die Jahre. Unter der Karte wählst du einen von vier Zeitabschnitten und den Ausschnitt. „Automatisch“ zeigt alle Ereignisse. Bei einem festen Ausschnitt bleiben nur die übrig, die ihn betreffen. „Mein Ort“ zeigt, wer in deinem Ort wann herrschte. Ein Klick auf die Karte nennt Amt, Herrschaft und Kreis, außerhalb Deutschlands den Staat. Mit „Mitteleuropa“ und „Europa“ lässt sich jeder Stand weiter fassen.</p><div class="start"><button class="taste w" data-e="geb">Wo wärst du geboren?</button><button class="taste" data-e="kino">2000 Jahre in 90 Sekunden</button><button class="taste" data-e="sch">Zeitschieber</button></div></header><div id="weiter"><button></button></div></div>
 </main>
-<dialog class="dl" id="men" aria-label="Entdecken"><h2>Entdecken</h2><button class="gross" data-e="geb">Wo wärst du geboren?<small>Ort und Jahr eingeben und eine Karte zum Verschicken bekommen</small></button><button class="gross" data-e="kino">2000 Jahre in 60 Sekunden<small>Die ganze Geschichte als Film, im Vollbild</small></button><button class="gross" data-e="sch">Zeitschieber<small>Zwei Jahre übereinander legen und mit dem Finger vergleichen</small></button><button class="taste" id="menz">Schließen</button></dialog>
+<dialog class="dl" id="men" aria-label="Entdecken"><h2>Entdecken</h2><button class="gross" data-e="geb">Wo wärst du geboren?<small>Ort und Jahr eingeben und eine Karte zum Verschicken bekommen</small></button><button class="gross" data-e="kino">2000 Jahre in 90 Sekunden<small>Die ganze Geschichte als Film, im Vollbild</small></button><button class="gross" data-e="sch">Zeitschieber<small>Zwei Jahre übereinander legen und mit dem Finger vergleichen</small></button><button class="taste" id="menz">Schließen</button></dialog>
 <dialog class="dl" id="geb" aria-label="Wo wärst du geboren?"><h2>Wo wärst du geboren?</h2><p>Probier es auch mit deinen Großeltern oder Vorfahren. Deine Eingaben bleiben in diesem Browser.</p><form id="gebf"><label>Name (freiwillig)<input id="gebn" maxlength="40" autocomplete="off" placeholder="z. B. Oma Gerda"></label><label>Ort<input id="gebo" autocomplete="off" spellcheck="false" placeholder="z. B. Droyßig"></label><label>Jahr<input id="gebj" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1700"></label></form><div id="gebl"></div><p id="gebm" role="status" style="margin:10px 0 0"></p><canvas id="gebk" width="1080" height="1350" role="img" hidden></canvas><div class="reihe"><button class="taste w" id="gebs" hidden>Bild speichern</button><button class="taste" id="gebz" hidden>Auf der Karte ansehen</button><button class="taste" id="gebx">Schließen</button></div></dialog>
 <dialog id="ort" aria-label="Mein Ort"><form><input type="search" id="ortq" placeholder="Ort suchen, z. B. Droyßig" aria-label="Ort suchen" autocomplete="off" spellcheck="false"><button type="button" id="ortz">Schließen</button></form><div id="ortl"></div></dialog>
 <footer><div>
@@ -192,7 +192,7 @@ const S=[{"y":0,"n":"v0","r":"o37","v":"mi","t":"Germanien zwischen Rom und Marb
 // Daten entpacken
 const RD=(x,y)=>Math.abs(x+560)<.5?1:Math.abs(x-862)<.5?2:Math.abs(y+480)<.5?4:Math.abs(y-600)<.5?8:0;
 function lade(J,u,rand){const P=J.arcs.map(a=>{let x=0,y=0;const p=[];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push(x*u,y*u)}return p});
- const L=P.map(p=>{const q=new Path2D;q.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)rand&&RD(p[i],p[i+1])&&RD(p[i],p[i+1])==RD(p[i-2],p[i-1])?q.moveTo(p[i],p[i+1]):q.lineTo(p[i],p[i+1]);return q});
+ const L=P.map(p=>{const q=new Path2D;q.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)rand&&RD(p[i],p[i+1])&&RD(p[i],p[i+1])==RD(p[i-2],p[i-1])?q.moveTo(p[i],p[i+1]):q.lineTo(p[i],p[i+1]);let x=1e9,y=1e9,X=-1e9,Y=-1e9;for(let i=0;i<p.length;i+=2){x=Math.min(x,p[i]);X=Math.max(X,p[i]);y=Math.min(y,p[i+1]);Y=Math.max(Y,p[i+1])}q.b=[x,y,X,Y];return q});
  const A=J.rings.map(rs=>{const q=new Path2D;let b=[1e9,1e9,-1e9,-1e9];for(const r of rs){let f=1;for(const k of r){const p=P[k<0?~k:k];const n=p.length/2;for(let i=0;i<n;i++){const j=k<0?n-1-i:i,x=p[2*j],y=p[2*j+1];f?q.moveTo(x,y):q.lineTo(x,y);f=0;if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}}q.closePath()}return{q,b,ar:(b[2]-b[0])*(b[3]-b[1])}});
  return{at:J.at,s:J.arcs.map(a=>[a[0]-1,a[1]-1]),L,A}}
 const R=lade(D.region,.02),N={};for(const k in D.nat)N[k]=lade(D.nat[k],.05,1);
@@ -240,7 +240,7 @@ function marke(s,p){s.dr=new Set;s.dn=new Set;if(!p||S.slice(p.i+1,s.i+1).some(q
  const a=nat(p),b=nat(s);if(a.k==b.k&&a.e!=null)b.L.at.forEach((t,j)=>{if(nCode(p,t)!=nCode(s,t)&&!(weg(p,t)&&weg(s,t)))s.dn.add(j)})}
 // Ansicht
 const V={mi:st=>st.e||[340,130,1850,1420],eu:()=>[30,60,3800,3300],de:st=>st.c?st.c:st.y>=1945?[30,-12,690,900]:[130,-10,1130,900],re:()=>[110,-10,98,92],bu:()=>[103,-14,64,60]};
-const c0=$('#c0'),c1=$('#c1'),K=$('#karte');let kh=120,W=1,H=1,dp=1,cam=null,ziel=null,mode='auto',manuell=null,cur=0,prev=0,t0=0,raf=0;
+const c0=$('#c0'),c1=$('#c1'),c2=$('#c2'),K=$('#karte');let kh=120,W=1,H=1,dp=1,cam=null,mode='auto',manuell=null,cur=0,prev=0,raf=0;
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 const fit=([x,y,w,h])=>{const top=W<700?50:20,bot=kh+(W<700?2:9),s=Math.min(W/w,(H-top-bot)/h);return{x,y:y+(bot-top)/2/s,s}};
 // rechts endet die Karte bei 2095 km: Ausschnitt dort anschlagen lassen
@@ -249,18 +249,18 @@ const soll=()=>rechts(manuell||fit(V[mode=='auto'?S[cur].v:mode](S[cur])));
 function css(v){return getComputedStyle(probe).getPropertyValue(v)}
 const probe=document.createElement('span');probe.hidden=true;document.body.append(probe);
 let C={};function farben(){const g=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};probe.hidden=false;C={sea:g('--sea'),ink:g('--ink'),acc:g('--acc'),mut:g('--mut')};const m=C.ink.match(/[\d.]+/g).map(Number);dark=(C.ink.startsWith('color')?m[0]*255:m[0])>128;probe.hidden=true}
-function linien(g,L,f,w,farbe,al=1,dash){g.strokeStyle=farbe;g.lineWidth=w/cam.s;g.globalAlpha=al;g.setLineDash(dash?dash.map(d=>d/cam.s):[]);const q=new Path2D;L.s.forEach((s,i)=>{if(f(s[0],s[1]))q.addPath(L.L[i])});g.stroke(q);g.globalAlpha=1;g.setLineDash([])}
+function linien(g,L,f,w,farbe,al=1,dash){g.strokeStyle=farbe;g.lineWidth=w/cam.s;g.globalAlpha=al;g.setLineDash(dash?dash.map(d=>d/cam.s):[]);const q=new Path2D;L.s.forEach((s,i)=>{if(f(s[0],s[1])&&sicht(L.L[i].b))q.addPath(L.L[i])});g.stroke(q);g.globalAlpha=1;g.setLineDash([])}
 const sicht=b=>{const x=W/2/cam.s,y=H/2/cam.s;return b[2]>cam.x-x&&b[0]<cam.x+x&&b[3]>cam.y-y&&b[1]<cam.y+y};
 const RZ=()=>Math.max(0,Math.min(1,(cam.s-2.2)/1.2));
 function schrift(g,t,x,y,px,{f=C.ink,halo=1,w=400,it=''}={}){g.font=`${it} ${w} ${px}px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif`;g.textAlign='center';g.textBaseline='middle';if(halo){g.lineWidth=3;g.lineJoin='round';g.strokeStyle=dark?'#101418aa':'#ffffffb0';g.strokeText(t,x,y)}g.fillStyle=f;g.fillText(t,x,y)}
 // Orte erst ab ihrer ersten Erwaehnung oder Gruendung (gerundet)
 const AB={Naumburg:1012,Leipzig:1015,Zeitz:967,Gera:995,'Weißenfels':985,Halle:806,Merseburg:830,Weimar:899,Altenburg:976,Querfurt:880,Nebra:876,Hamburg:831,'Köln':50,Frankfurt:794,Wien:100,Prag:880,Breslau:990,Erfurt:742,Magdeburg:805,Danzig:997,'Brüssel':979,Venedig:600,Belgrad:0,Krakau:965,Triest:0,Pressburg:907,Kiew:882,London:50,'Jena':990,'Osterfeld':990,'Droyßig':990,'Schkölen':990,'Camburg':990,'Lützen':990,'Hohenmölsen':990,'Eckartsberga':990,'Laucha':990,'Teuchern':990,'Schmölln':990,'Ronneburg':990,'Meuselwitz':990,'Eisleben':990,'Bad Köstritz':990,'Stößen':990,Berlin:1237,'München':1158,Dresden:1206,'Königsberg':1255,Hannover:1150,Stuttgart:1229,'Nürnberg':1050,Warschau:1300,Budapest:1240,Kopenhagen:1160,Amsterdam:1275,Bern:1191,Wilna:1323,Lemberg:1256,Bukarest:1459,Riga:1201,Sarajevo:1461,Minsk:1067,Stockholm:1252,'Agram (Zagreb)':1094,Freyburg:1090,Eisenberg:1171,Pegau:1096,Borna:1200,Weida:1122,Greiz:1209,Grimma:1200,Zwickau:1118,Delitzsch:1207,'Bad Kösen':1040};
 let rein=0,schA=0,schB=0;
-function male(cv,st){const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=C.sea;g.fillRect(0,0,cv.width,cv.height);
+function male(cv,st,teil){const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(teil==2)g.clearRect(0,0,cv.width,cv.height);else{g.fillStyle=C.sea;g.fillRect(0,0,cv.width,cv.height)}
  const s=cam.s*dp,welt=()=>g.setTransform(s,0,0,s,cv.width/2-cam.x*s,cv.height/2-cam.y*s),px=()=>g.setTransform(dp,0,0,dp,0,0);
  const rx=x=>W/2+(x-cam.x)*cam.s,ry=y=>H/2+(y-cam.y)*cam.s;welt();g.lineJoin='round';
  const {L,k,e}=nat(st),z=RZ(),hl=!rein&&$('#hl').checked,lin=dark?'#f2f5f7':'#1a2530';
- const wg=L.at.map(a=>weg(st,a)),EU=eu(st.m);EU.A.forEach((a,i)=>{if(!sicht(a.b))return;g.fillStyle=g.strokeStyle=shade(EU.at[i].f);g.lineWidth=.8/cam.s;g.fill(a.q,'evenodd');g.stroke(a.q)});linien(g,EU,()=>1,.9,lin,.7);
+ const wg=L.at.map(a=>weg(st,a));if(teil!=2){const EU=eu(st.m);EU.A.forEach((a,i)=>{if(!sicht(a.b))return;g.fillStyle=g.strokeStyle=shade(EU.at[i].f);g.lineWidth=.8/cam.s;g.fill(a.q,'evenodd');g.stroke(a.q)});linien(g,EU,()=>1,.9,lin,.7);
  L.A.forEach((a,i)=>{if(wg[i]||!sicht(a.b))return;g.fillStyle=g.strokeStyle=nFill(st,L.at[i]);g.lineWidth=.8/cam.s;g.fill(a.q,'evenodd');g.stroke(a.q)});
  const cc=L.at.map(a=>st.g?a.c+a.n:nCode(st,a)),cn=L.at.map(a=>nCode(st,a));
  const zu=(a,b)=>(a<0||wg[a])&&(b<0||wg[b]),fern=cam.s<.75,vg=k[0]=='v',fr=k=='fk';
@@ -281,7 +281,7 @@ function male(cv,st){const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.g
   else{const ld=rc.map(c=>c.split('|')[1]);linien(g,R,(a,b)=>a>=0&&b>=0&&rc[a]!=rc[b],1,lin,.75*z);linien(g,R,(a,b)=>a>=0&&b>=0&&ld[a]!=ld[b],2.6,lin,z)}
   if(hl&&st.dr.size)linien(g,R,(a,b)=>a>=0&&b>=0&&(st.dr.has(a)!=st.dr.has(b)||st.dr.has(a)&&rc[a]!=rc[b]),3,C.acc,z)}
  g.strokeStyle=z>.3?lin:C.acc;g.lineWidth=(z>.3?2.2:1.8)/cam.s;g.setLineDash(z>.3?[7/cam.s,5/cam.s]:[]);g.stroke(bArc);g.setLineDash([]);
- if(rein==2)return;
+ }if(rein==2||teil==1)return;
  // Beschriftung
  px();const box=[],frei=(x,y,w,h)=>{const b=[x-w/2,y-h/2,x+w/2,y+h/2];if(b[0]<4||b[2]>W-4||b[1]<4||b[3]>H-kh-5)return false;for(const q of box)if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return false;box.push(b);return true};
  if(rein==3)box.push([0,0,W,60]);else if(rein);else if(W>=700)for(const id of['orte','leg','tip']){const el=$('#'+id);if(el.offsetWidth)box.push([el.offsetLeft-4,el.offsetTop-4,el.offsetLeft+el.offsetWidth+4,el.offsetTop+el.offsetHeight+4])}
@@ -303,10 +303,32 @@ function male(cv,st){const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.g
  const vis=new Set(L.at.filter((a,i)=>!wg[i]).map(a=>Array.isArray(a)?a[0]:a.n));for(const[t,x,y,r,b]of D.nl[k+e]||D.nl[k]){if(!D.nl[k+e]&&!vis.has(t))continue;let q=t.replace(/^Preußen, (Provinz )?|^Gau /,'').replace(/ \(.*/,'').replace('Bezirk ','');q=alt(q,st.y);flaeche(q,x,y,r,b,{min:11,max:20})}}
  if(z>.5)for(const[n,x,y]of D.ot)punkt(n,x,y);else{if(cam.s<1.1&&cam.s>.33)for(const[n,x,y]of D.eb)punkt(n,x,y);for(const[n,x,y]of D.bt)if(!(W<700&&n.length>7)&&(cam.s>.5||/Berlin|Wien|Prag|München|Hamburg/.test(n))&&(cam.s>.33||n=='Berlin'))punkt(n,x,y)}
 }
-function bild(){raf=0;if(rein==2)return;const z=soll(),n=performance.now(),u=ruhig.matches?1:Math.min(1,(n-t0)/800),q=u<1;if(!cam||ruhig.matches)cam={...z};else{const f=u>=1?1:1-Math.pow(1-u,3);const a=ziel||cam;cam={s:Math.exp(Math.log(a.s)+(Math.log(z.s)-Math.log(a.s))*f)};const w=Math.abs(z.s-a.s)<1e-6?f:(1/a.s-1/cam.s)/(1/a.s-1/z.s);cam.x=a.x+(z.x-a.x)*w;cam.y=a.y+(z.y-a.y)*w}
- if(rein==3){male(c0,S[schA]);male(c1,S[schB]);c1.style.opacity=1}else{if(q&&prev!=cur)male(c0,S[prev]);male(c1,S[cur]);c1.style.opacity=prev!=cur&&q?u:1}if(q)los()}
+// Fertige Kartenbilder: {b Bild, c Kamera, w, h Groesse}. Die letzten bleiben im Speicher, die Nachbarn entstehen im Leerlauf
+let zug=null,uv=null,neuS=0,zb=[],vorT=0;const lager=new Map;
+// Viele Umrisse zeichnet der Prozessor schneller als die Grafikkarte, das fertige Bild liegt dann bei ihr
+const werk=document.createElement('canvas');werk.getContext('2d',{willReadFrequently:true});
+function bildVon(st,c,teil,w=W,h=H,d=dp,b=document.createElement('canvas')){const a={cam,W,H,dp};werk.width=b.width=Math.round(w*d);werk.height=b.height=Math.round(h*d);cam={...c};W=w;H=h;dp=d;try{male(werk,st,teil)}finally{({cam,W,H,dp}=a)}b.getContext('2d').drawImage(werk,0,0);return{b,c:{...c},w,h}}
+function hole(i,c,teil){const k=[i,c.x,c.y,c.s,W,H,dp,teil,rein,dark,$('#hl').checked].join();let q=lager.get(k);if(q)lager.delete(k);else{let alt;if(lager.size>4){const[x,y]=lager.entries().next().value;lager.delete(x);if(!uv||!uv.Q.includes(y))alt=y.b}q=bildVon(S[i],c,teil,W,H,dp,alt)}lager.set(k,q);return q}
+const lege=(g,q,al)=>{const f=cam.s/q.c.s*dp;g.globalAlpha=al;g.drawImage(q.b,(W/2+(q.c.x-cam.x)*cam.s)*dp-q.w*f/2,(H/2+(q.c.y-cam.y)*cam.s)*dp-q.h*f/2,q.w*f,q.h*f);g.globalAlpha=1};
+const ebenen=()=>rein==3?[[c0,schA,0],[c1,schB,0]]:[[c1,cur,1]],in_=(a,b)=>Math.abs(a.x-b.x)<=W/2*(1/b.s-1/a.s)+.5/b.s&&Math.abs(a.y-b.y)<=H/2*(1/b.s-1/a.s)+.5/b.s;
+const leer=(cv)=>{const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=C.sea;g.fillRect(0,0,cv.width,cv.height);return g};
+function bild(){raf=0;if(rein==2)return;const z=soll();c1.style.opacity=1;if(!cam||ruhig.matches)uv=null,neuS=0;
+ // Ziehen: grosses Bild verschieben, erst am Rand neu zeichnen
+ if(zug&&zug.w){uv=null;neuS=0;cam={...z};c2.style.opacity=0;ebenen().forEach(([cv,i],n)=>{let q=zb[n];if(!q||q.i!=i||q.c.s!=cam.s||Math.abs(q.c.x-cam.x)*cam.s>(q.w-W)/2||Math.abs(q.c.y-cam.y)*cam.s>(q.h-H)/2){const r0=rein;rein=1;q=zb[n]=bildVon(S[i],cam,0,W*1.7,H*1.7,Math.min(dp,4000/(W*1.7)));rein=r0;q.i=i}lege(leer(cv),q,1)});return}
+ zb=[];
+ if(neuS){neuS=0;const gl=Math.abs(cam.x-z.x)*z.s<.5&&Math.abs(cam.y-z.y)*z.s<.5&&Math.abs(cam.s/z.s-1)<1e-4,E=ebenen();
+  const P=E.map(([cv])=>{const b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;const g=b.getContext('2d');g.drawImage(cv,0,0);if(gl&&rein!=3){g.globalAlpha=+c2.style.opacity||0;g.drawImage(c2,0,0)}return{b,c:{...cam},w:W,h:H}});
+  const raus=in_(cam,z),nah=!raus&&in_(z,cam),U=raus||nah?null:E.map(([,i])=>{const x0=Math.min(cam.x-W/2/cam.s,z.x-W/2/z.s),x1=Math.max(cam.x+W/2/cam.s,z.x+W/2/z.s),y0=Math.min(cam.y-H/2/cam.s,z.y-H/2/z.s),y1=Math.max(cam.y+H/2/cam.s,z.y+H/2/z.s);return bildVon(S[i],{x:(x0+x1)/2,y:(y0+y1)/2,s:Math.min(W/(x1-x0),H/(y1-y0))},1,W,H,dp*.7)}),
+   // sehr weite Spruenge: eine Zwischenstufe, sonst wird die Mitte unscharf
+   rat=Math.max(cam.s/z.s,z.s/cam.s),ms=Math.sqrt(cam.s*z.s),mw=(1/cam.s-1/ms)/(1/cam.s-1/z.s),M=rat>5&&!U?E.map(([,i])=>bildVon(S[i],{s:ms,x:cam.x+(z.x-cam.x)*mw,y:cam.y+(z.y-cam.y)*mw},1,W,H,dp*.7)):null;
+  uv={a:{...cam},z,gl,nah,P,U,M,E,Q:E.map(([,i,t])=>hole(i,z,t)),d:gl?450:M?1200:850,t:0};if(rein!=3){c2.style.opacity=0;const a=cam;cam=z;male(c2,S[cur],2);cam=a}los();return}
+ if(uv){const n=performance.now();uv.t||=n-16;const u=(n-uv.t)/uv.d;if(u>=1)uv=null;else{const f=u*u*(3-2*u),a=uv.a,b=uv.z,v0=Math.min(1,u/.8),v=v0*v0*(3-2*v0);if(!uv.gl){cam={s:Math.exp(Math.log(a.s)+(Math.log(b.s)-Math.log(a.s))*f)};const w=Math.abs(b.s-a.s)<1e-6?f:(1/a.s-1/cam.s)/(1/a.s-1/b.s);cam.x=a.x+(b.x-a.x)*w;cam.y=a.y+(b.y-a.y)*w}
+  uv.E.forEach(([cv],k)=>{const g=leer(cv);if(uv.nah){lege(g,uv.P[k],1);if(uv.M)lege(g,uv.M[k],Math.min(1,u/.4));lege(g,uv.Q[k],uv.M?Math.max(0,Math.min(1,(u-.35)/.35)):v)}else{if(uv.U)lege(g,uv.U[k],1);lege(g,uv.Q[k],1);if(uv.M)lege(g,uv.M[k],Math.max(0,Math.min(1,(.8-u)/.3)));lege(g,uv.P[k],uv.M?Math.max(0,1-u/.4):1-v)}});if(rein!=3)c2.style.opacity=uv.gl?v:Math.max(0,(u-.7)/.3);los();return}}
+ cam={...z};ebenen().forEach(([cv,i,t])=>lege(leer(cv),hole(i,cam,t),1));if(rein!=3){male(c2,S[cur],2);c2.style.opacity=1}
+ clearTimeout(vorT);vorT=setTimeout(vorrat,120)}
+function vorrat(d=1){if(rein||uv||zug||!cam||ruhig.matches)return;const i=vis[vis.indexOf(cur)+d];if(d>0)vorT=setTimeout(vorrat,60,-1);if(i!=null)hole(i,rechts(manuell&&mode!='auto'?manuell:fit(V[mode=='auto'?S[i].v:mode](S[i]))),1)}
 const los=()=>{if(!raf)raf=requestAnimationFrame(bild)};
-const start=()=>{ziel=cam&&{...cam};t0=performance.now();los()};
+const start=()=>{neuS=1;los()};
 function setze(i){if(i==cur)return;prev=cur;cur=i;if(manuell&&mode=='auto'&&rein!=3)manuell=null;tafel();start();adr()}
 // Tafeln
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -342,7 +364,7 @@ const ZA=[[0,500,'0–500'],[500,1000,'500–1000'],[1000,1500,'1000–1500'],[1
 let za=0,alle=[],vis=[];const passt=s=>mode=='auto'||!s.w||s.w.split(' ').includes(mode);
 const pos=k=>vis.length<2?50:k/(vis.length-1)*96+2;
 ZA.forEach((z,i)=>{const b=el('button','ab',z[2]);b.onclick=()=>zeit(i);$('#mehr').before(b)});
-function filter(){let p=null;alle=S.filter(passt);alle.forEach(s=>{marke(s,p);p=s});alle=alle.map(s=>s.i);vis=alle.filter(i=>zaVon(i)==za);sek.forEach((e,i)=>e.hidden=!vis.includes(i));
+function filter(){lager.clear();let p=null;alle=S.filter(passt);alle.forEach(s=>{marke(s,p);p=s});alle=alle.map(s=>s.i);vis=alle.filter(i=>zaVon(i)==za);sek.forEach((e,i)=>e.hidden=!vis.includes(i));
  document.querySelectorAll('.za .ab').forEach((b,i)=>b.setAttribute('aria-pressed',i==za));const n=S.filter((s,i)=>zaVon(i)==za).length;$('#zahl').textContent=vis.length<n?vis.length+' von '+n+' Ereignissen betreffen den Ausschnitt':n+' Ereignisse';
  const w=ZA[za+1];$('#weiter').hidden=!w;if(w)$('#weiter button').textContent='Weiter mit '+w[2]+' ›';leiste()}
 function leiste(){tl.querySelectorAll('button,span').forEach(e=>e.remove());const B=tl.clientWidth,br=Math.min(44,B*.96/Math.max(1,vis.length-1));
@@ -415,16 +437,21 @@ function gebMale(){const js=$('#gebj').value.trim(),y=+js,ok=gO&&/^\d{1,4}$/.tes
  gK.setAttribute('aria-label',`${name||'Geboren'} ${y} in ${o.n}: ${tt}${sta?', '+sta:''}`);$('#gebs').textContent=navigator.canShare&&matchMedia('(pointer:coarse)').matches?'Bild teilen':'Bild speichern'}
 $('#gebs').onclick=async()=>{const b=new Blob([Uint8Array.from(atob(gK.toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0))],{type:'image/png'}),n='geboren-'+$('#gebj').value+'-'+glatt(gO[0])+'.png',d=new File([b],n,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[d]}))try{await navigator.share({files:[d]});return}catch(e){if(e.name=='AbortError')return}const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 $('#gebz').onclick=()=>{ort=macheOrt(gO);tafel();zeigeOrt(gI)};
-// Kino: 2000 Jahre in 60 Sekunden. Dichte Zeiten bekommen mehr, leere weniger Zeit je Jahr
+// Kino: 2000 Jahre in 90 Sekunden. Dichte Zeiten bekommen mehr, leere weniger Zeit je Jahr
 let kT=0,kY=0,kW=null;const KA=[[0,'mi'],[600,'mi'],[800,'eu'],[850,'eu'],[962,'de'],[1180,'de'],[1445,'re'],[1816,'re'],[1867,'de'],[1900,'eu'],[1923,'mi'],[1945,'mi'],[1952,'de'],[1990,'de'],[2007,'re']];
-function kino(){auf($('#men'));$('#men').close();kY=scrollY;rein=2;K.classList.add('kino');K.classList.remove('ende');document.documentElement.style.cssText='overflow:hidden;overflow-anchor:none';K.requestFullscreen?.().catch(()=>{});navigator.wakeLock?.request('screen').then(w=>kW=w).catch(()=>{});$('#kinoe').focus();
- const F=S.filter(s=>!s.x||s.r[0]=='k'),P=[0];for(let i=1;i<F.length;i++)P.push(P[i-1]+.35+Math.sqrt(F[i].y-F[i-1].y)*.17);const ges=58,q=ges/P.at(-1);P.forEach((p,i)=>P[i]=p*q);
+const FM=$('#film');
+function kino(){auf($('#men'));$('#men').close();kY=scrollY;rein=2;K.classList.add('kino','film');K.classList.remove('ende');document.documentElement.style.cssText='overflow:hidden;overflow-anchor:none';K.requestFullscreen?.().catch(()=>{});$('#kinoe').focus();
+ const u=innerHeight>innerWidth?'film-hoch.mp4':'film-quer.mp4';if(FM.getAttribute('src')!=u)FM.src=u;$('#films').href=u;$('#films').download='Grenzen im Wandel.mp4';FM.currentTime=0;FM.play().catch(e=>{if(e.name=='NotSupportedError')kinoLive()})}
+FM.onended=()=>{K.classList.add('ende');$('#kinon').focus()};FM.onplay=()=>K.classList.remove('ende');
+// Ersatz, falls die Videodatei fehlt (z. B. nur index.html weitergegeben)
+function kinoLive(){if(rein!=2)return;K.classList.remove('film');const y0=kY;auf($('#men'));$('#men').close();kY=y0;rein=2;K.classList.add('kino');K.classList.remove('ende');document.documentElement.style.cssText='overflow:hidden;overflow-anchor:none';K.requestFullscreen?.().catch(()=>{});navigator.wakeLock?.request('screen').then(w=>kW=w).catch(()=>{});$('#kinoe').focus();
+ const F=S.filter(s=>!s.x||s.r[0]=='k'),P=[0];for(let i=1;i<F.length;i++)P.push(P[i-1]+.35+Math.sqrt(F[i].y-F[i-1].y)*.17);const ges=88,q=ges/P.at(-1);P.forEach((p,i)=>P[i]=p*q);
  const zeitVon=y=>{let i=F.findLastIndex(s=>s.y<=y);if(i<0)i=0;const b=F[i+1];return b?P[i]+(P[i+1]-P[i])*(y-F[i].y)/(b.y-F[i].y):P[i]},A=KA.map(([y,v])=>[zeitVon(y),v]);
  const kam=t=>{const f=v=>{const b=V[v](v=='de'?{y:1900}:{});return b[2]<120?{x:b[0],y:b[1],s:Math.max(W/b[2],H/b[3])*1.05}:fit(b)};if(ruhig.matches)return f('mi');let i=A.findLastIndex(a=>a[0]<=t);i=Math.max(0,i);const a=f(A[i][1]),n=A[i+1];if(!n)return a;const b=f(n[1]);let u=Math.min(1,(t-A[i][0])/Math.max(.01,n[0]-A[i][0]));u=u*u*(3-2*u);const s=Math.exp(Math.log(a.s)+(Math.log(b.s)-Math.log(a.s))*u),w=Math.abs(a.s-b.s)<1e-6?u:(1/a.s-1/s)/(1/a.s-1/b.s);return{s,x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w}};
  const t1=performance.now();let da='';const lauf_=n=>{if(rein!=2)return;const t=Math.min(ges+1.5,(n-t1)/1000);let i=F.length-1;while(i&&P[i]>t)i--;kh=0;const c=rechts(kam(t)),u=ruhig.matches?1:Math.min(1,(t-P[i])/.35),key=[i,u,c.s,c.x,c.y,W,H].join();if(key!=da){da=key;cam=c;if(u<1&&i)male(c0,F[i-1]);male(c1,F[i]);c1.style.opacity=i?u:1}
   const b=F[i+1];$('#jahr').textContent=Math.floor(b?F[i].y+(b.y-F[i].y)*Math.min(1,(t-P[i])/(P[i+1]-P[i])):F[i].y);if(t<ges+1.5)kT=requestAnimationFrame(lauf_);else{K.classList.add('ende');$('#kinon').focus()}};
  cancelAnimationFrame(kT);kT=requestAnimationFrame(lauf_)}
-function kinoZu(){if(rein!=2)return;cancelAnimationFrame(kT);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});kW?.release?.();kW=null;K.classList.remove('kino','ende');document.documentElement.style.overflow='';rein=0;setTimeout(()=>document.documentElement.style.cssText='',300);scrollTo({top:kY,behavior:'instant'});mass();tafel()}
+function kinoZu(){if(rein!=2)return;cancelAnimationFrame(kT);FM.pause();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});kW?.release?.();kW=null;K.classList.remove('kino','ende','film');document.documentElement.style.overflow='';rein=0;setTimeout(()=>document.documentElement.style.cssText='',300);scrollTo({top:kY,behavior:'instant'});mass();tafel()}
 $('#kinoe').onclick=kinoZu;$('#kinon').onclick=()=>{const y=kY;kino();kY=y};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&rein==2)kinoZu()});addEventListener('keydown',e=>{if(e.key=='Escape'){if(rein==2)kinoZu();else if(rein==3&&!document.querySelector('dialog[open]'))schZu()}});
 // Zeitschieber
 const GR=$('#griff'),sx=p=>{p=Math.max(2,Math.min(98,p));K.style.setProperty('--sx',p+'%');GR.setAttribute('aria-valuenow',Math.round(p))};const [SL,SR]=['#schl select','#schr select'].map(q=>{const e=$(q);S.forEach((s,i)=>{const o=el('option','',(/^um/.test(s.d||'')&&s.y?s.d:Math.floor(s.y))+' · '+s.t);o.value=i;e.append(o)});e.onchange=()=>{$('#tip').textContent='';if(e==SL)linke(+SL.value);else{schB=+SR.value;los()}};return e});
@@ -449,16 +476,16 @@ const fertig=()=>{prev=cur;start();leg();adr()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{knopfV(b.dataset.v);zeit(za)});
 const zoom=f=>{const z=soll();manuell={x:z.x,y:z.y,s:Math.max(Math.min(.35,fit(V.eu()).s),Math.min(40,z.s*f))};fertig()};$('#plus').onclick=()=>zoom(1.6);$('#minus').onclick=()=>zoom(1/1.6);$('#hl').onchange=los;
 // Ziehen (Maus) und Antippen
-let zug=null;c1.addEventListener('pointerdown',e=>{zug={x:e.clientX,y:e.clientY,c:{...soll()},m:e.pointerType=='mouse',w:0};if(zug.m)c1.setPointerCapture(e.pointerId)});
-c1.addEventListener('pointermove',e=>{if(!zug){if(e.pointerType=='mouse')zeige(e);return}const dx=e.clientX-zug.x,dy=e.clientY-zug.y;if(Math.hypot(dx,dy)>5)zug.w=1;if(zug.m&&zug.w){K.classList.add('zieh');manuell={s:zug.c.s,x:Math.max(-1900,Math.min(2000,zug.c.x-dx/zug.c.s)),y:Math.max(-1850,Math.min(1800,zug.c.y-dy/zug.c.s))};manuell=rechts(manuell);cam={...manuell};prev=cur;t0=0;los()}});
-addEventListener('pointerup',e=>{if(zug&&!zug.w&&e.target==c1)zeige(e);if(zug&&zug.w)leg();zug=null;K.classList.remove('zieh')});addEventListener('pointercancel',()=>zug=null);
+c1.addEventListener('pointerdown',e=>{zug={x:e.clientX,y:e.clientY,c:{...soll()},m:e.pointerType=='mouse',w:0};if(zug.m)c1.setPointerCapture(e.pointerId)});
+c1.addEventListener('pointermove',e=>{if(!zug){if(e.pointerType=='mouse')zeige(e);return}const dx=e.clientX-zug.x,dy=e.clientY-zug.y;if(Math.hypot(dx,dy)>5)zug.w=1;if(zug.m&&zug.w){K.classList.add('zieh');manuell={s:zug.c.s,x:Math.max(-1900,Math.min(2000,zug.c.x-dx/zug.c.s)),y:Math.max(-1850,Math.min(1800,zug.c.y-dy/zug.c.s))};manuell=rechts(manuell);cam={...manuell};prev=cur;los()}});
+addEventListener('pointerup',e=>{if(zug&&!zug.w&&e.target==c1)zeige(e);if(zug&&zug.w){leg();los()}zug=null;K.classList.remove('zieh')});addEventListener('pointercancel',()=>{zug=null;los()});
 const tg=document.createElement('canvas').getContext('2d');
 function zeige(e){zeigeT(e);const t=$('#tip');if(rein==3&&t.textContent)t.prepend(el('div','',tipJ))}
 let tipJ='';function zeigeT(e){if(!cam)return;const r=c1.getBoundingClientRect(),x=cam.x+(e.clientX-r.left-W/2)/cam.s,y=cam.y+(e.clientY-r.top-H/2)/cam.s,st=S[rein==3?(e.clientX-r.left<W*parseFloat(K.style.getPropertyValue('--sx'))/100?schA:schB):cur];const hit=L=>L.A.findIndex(a=>x>=a.b[0]&&x<=a.b[2]&&y>=a.b[1]&&y<=a.b[3]&&tg.isPointInPath(a.q,x,y,'evenodd'));const t=$('#tip');tipJ=st.d||String(Math.floor(st.y));
  if(RZ()>.5){const i=hit(R);if(i>=0){const a=R.at[i];t.textContent='';t.append(el('b','',halter(st,a)));const z=st.r[0]=='k'?'Früher: '+a.a+(a.k[0]?' · 1816 Kreis '+a.k[0].replace('*',''):''):a.a;t.append(el('div','',z));if(isB[i])t.append(el('div','','heute Burgenlandkreis'));return}}
  const L=nat(st).L,i=hit(L);if(i>=0&&!weg(st,L.at[i])){t.textContent=nLab(st,L.at[i]);return}const q=eu(st.m),j=hit(q);t.textContent=j<0?'':q.at[j].n+(st.m=='1955'?({'#9fbbdd':' · NATO','#dc9d93':' · Warschauer Pakt','#e6c98a':' · blockfrei'}[q.at[j].f]||''):'')}
 c1.addEventListener('pointerleave',()=>{if(!zug)$('#tip').textContent=''});
-function mass(){W=K.clientWidth;H=K.clientHeight;kh=$('#knopf').offsetHeight;K.style.setProperty('--kh',kh+'px');dp=Math.min(devicePixelRatio||1,2);for(const c of[c0,c1]){c.width=W*dp;c.height=H*dp}cam=null;ziel=null;farben();prev=cur;los();leg();leiste();roll()}
+function mass(){W=K.clientWidth;H=K.clientHeight;kh=$('#knopf').offsetHeight;K.style.setProperty('--kh',kh+'px');dp=Math.min(devicePixelRatio||1,2);for(const c of[c0,c1,c2]){c.width=W*dp;c.height=H*dp}cam=null;lager.clear();farben();prev=cur;los();leg();leiste();roll()}
 new ResizeObserver(mass).observe(K);const neu=()=>{farben();tafel();los()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',neu);new MutationObserver(neu).observe(root,{attributes:true,attributeFilter:['data-theme']});
 // Neu laden oder geteilter Link: Stand aus der Adresse
 if(location.hash.length>1)history.scrollRestoration='manual';
