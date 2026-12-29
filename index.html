@@ -57,7 +57,7 @@ i.f{width:14px;height:14px;border-radius:3px;border:1px solid #0005;display:bloc
 #karte.kfilm{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:120}#karte.kfilm>:not(canvas):not(#jahr):not(#kf){display:none}
 #kf{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);width:min(860px,calc(100% - 24px));display:flex;gap:14px;align-items:flex-start;padding:12px 14px;background:var(--pan);border:1px solid var(--line);border-radius:8px}
 #kf img{width:190px;max-height:150px;object-fit:cover;border-radius:4px;flex:none}#kf div{flex:1;min-width:0}#kf b{color:var(--acc);font-size:14px}#kf h3{margin:2px 0 4px;font-size:21px;line-height:1.15}#kf p{margin:0;font-size:14.5px;line-height:1.4}#kf small{display:block;margin-top:4px;font-size:11px;color:var(--mut)}#kf button{flex:none}
-@media(max-width:700px){#kf{flex-direction:column;gap:8px;max-height:46%;overflow:auto}#kf img{width:100%;max-height:100px}#kf button{position:sticky;bottom:-12px;align-self:stretch;min-height:44px;background:var(--bg)}}dialog.dl{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}dialog.dl::backdrop{background:#0007}
+@media(max-width:700px){#kf{flex-direction:column;gap:8px;max-height:46%;overflow:auto}#kf img{width:100%;max-height:72px}#kf p{font-size:13.5px}#kf button{position:sticky;bottom:-12px;align-self:stretch;min-height:44px;background:var(--bg)}}dialog.dl{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}dialog.dl::backdrop{background:#0007}
 .dl h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600}.dl p{margin:0 0 12px;color:var(--mut);font-size:14.5px}
 .gross{display:block;width:100%;text-align:left;padding:13px 15px;margin:0 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer}.gross:hover{border-color:var(--acc)}.gross small{display:block;margin-top:2px;font:14px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--mut)}
 .taste{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}.taste.w{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#14202b);font-weight:600}.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -579,16 +579,18 @@ const KW=el('select','wk');KW.setAttribute('aria-label','Einen Krieg in Einzelsc
 // nach einer Wahl mit Maus oder Finger blaettern die Pfeiltasten wieder durch die Jahre, nicht durch die Liste
 let kwMaus=0;KW.onpointerdown=()=>kwMaus=1;KW.onkeydown=()=>kwMaus=0;
 KW.onchange=()=>{if(kwMaus)KW.blur();if(!KW.value)return zeit(zaVon(vorKrieg),vorKrieg);if(!krieg)vorKrieg=cur;zeit(ZN+ +KW.value)};$('#mehr').before(KW);
-// Kriege, die es als Film gibt (erst einmal zum Ausprobieren der kurze von 1870/71)
-const FILMKRIEG=[4],KFE=$('#kf'),kfk=el('button','kfk','▶ Film zum Krieg');KW.after(kfk);let kfUhr=0;
-const szene=st=>{const p=[...(st.sl||[]).map(q=>[q[1],q[2]]),...(st.zg||[]).flatMap(([,c])=>c.flatMap((v,i)=>i%2?[]:[[v,c[i+1]]]))];if(!p.length)return null;const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,unten=Math.min(H*.4,KFE.offsetHeight+30),
+// Jeder Krieg laeuft auch als Film durch seine Staende
+const KFE=$('#kf'),kfk=el('button','kfk','▶ Film zum Krieg');KW.after(kfk);let kfUhr=0;
+const szene=st=>{const p=[...(st.sl||[]).map(q=>[q[1],q[2]]),...(st.zg||[]).flatMap(([,c])=>c.flatMap((v,i)=>i%2?[]:[[v,c[i+1]]]))],unten=Math.min(H*.5,KFE.offsetHeight+30);
+ // ohne Orte (Weltkriege) der gewohnte Ausschnitt, ueber die Texttafel geschoben
+ if(!p.length){const a=rahmen(st,mode);return{...a,y:a.y+unten/2/a.s}}const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,
  s=Math.min(1.8,W*.8/Math.max(320,Math.max(...xs)-Math.min(...xs)),(H-unten)*.75/Math.max(240,Math.max(...ys)-Math.min(...ys)));return{x,y:y+unten/2/s,s}};
 function kfStand(L,n){const i=L[n],st=S[i];if(i!=cur){prev=cur;cur=i;tafel()}else prev=cur;const B=BI[String(st.y)],m=KFE.querySelector('img');m.hidden=!B;if(B)m.src=B.d;KFE.querySelector('b').textContent=st.d||jz(st.y);KFE.querySelector('h3').textContent=st.t;KFE.querySelector('p').textContent=st.a;KFE.querySelector('small').textContent=B?'Bild: '+B.v+', '+B.l:'';
- manuell=szene(st);pfeil=-1;start();kfUhr=setTimeout(()=>n+1<L.length?kfStand(L,n+1):kfZu(),Math.min(14000,4500+st.a.length*30))}
+ manuell=szene(st);pfeil=-1;jahr(st.y);start();kfUhr=setTimeout(()=>n+1<L.length?kfStand(L,n+1):kfZu(),Math.min(14000,4500+st.a.length*30))}
 kfk.onclick=()=>{halt();taf('');kfilm=1;K.classList.add('kfilm');KFE.hidden=false;const L=[...vis];setTimeout(()=>kfStand(L,0),250)};
 function kfZu(){if(!kfilm)return;clearTimeout(kfUhr);kfilm=0;K.classList.remove('kfilm');KFE.hidden=true;manuell=null;const i=cur;setTimeout(()=>{geh(i,1);tafel();fertig()},200)}
 $('#kfx').onclick=kfZu;addEventListener('keydown',e=>{if(e.key=='Escape')kfZu()});
-function filter(){kfk.hidden=!FILMKRIEG.includes(Math.max(0,za-ZN));lager.clear();krieg=Math.max(0,za-ZN);KW.value=krieg||'';KW.options[0].text=krieg?'Zurück':'Krieg …';KW.classList.toggle('an',!!krieg);let p=null;alle=S.filter(passt);alle.forEach(s=>{marke(s,p);if(s.w!='eu')p=s});alle=alle.map(s=>s.i);
+function filter(){kfk.hidden=za<=ZN;lager.clear();krieg=Math.max(0,za-ZN);KW.value=krieg||'';KW.options[0].text=krieg?'Zurück':'Krieg …';KW.classList.toggle('an',!!krieg);let p=null;alle=S.filter(passt);alle.forEach(s=>{marke(s,p);if(s.w!='eu')p=s});alle=alle.map(s=>s.i);
  // ein Land kann in einem Abschnitt ohne Ereignis sein: dann der naechste mit einem
  if(!alle.some(i=>zaVon(i)==za))za=zaVon(alle.find(i=>i>=cur)??alle.at(-1));
  vis=alle.filter(i=>zaVon(i)==za);const eigene=vis.length,davor=!krieg&&alle[alle.indexOf(vis[0])-1];if(davor>=0&&davor!==false)vis.unshift(davor);sek.forEach((e,i)=>e.hidden=!vis.includes(i));
